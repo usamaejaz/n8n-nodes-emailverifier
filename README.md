@@ -1,6 +1,6 @@
 # @emailverifier/n8n-nodes-emailverifier
 
-This community node connects [emailverifier.dev](https://emailverifier.dev) to n8n workflows. It verifies individual email addresses, checks email domains, and reads project usage without turning uncertain results into mailbox claims.
+This community node connects [emailverifier.dev](https://emailverifier.dev) to n8n workflows. It verifies individual email addresses, enriches professional profiles, checks email domains, and reads project usage without turning uncertain results into mailbox claims.
 
 [n8n](https://n8n.io/) is a fair-code workflow automation platform.
 
@@ -19,10 +19,11 @@ If you can’t install the node, use the [HTTP Request setup](https://emailverif
 ## Operations
 
 - **Email > Verify** calls `POST /api/v1/verify` and returns the email, status, recommended action, detected signals, and any typo suggestion.
+- **Email > Enrich** calls `POST /api/v1/enrich` and returns the email, match status, credits used, and a professional profile when one is found. Profile fields are `null` when unknown. A miss returns `profile: null`.
 - **Domain > Check** calls `GET /api/v1/domains/{domain}` and returns the domain classification, risk, and mail-routing result.
 - **Usage > Get** calls `GET /api/v1/usage` and returns the project name, completed checks, remaining credits, and last use time.
 
-The node returns the API response unchanged. A verification result may be `deliverable`, `risky`, `undeliverable`, or `unknown`. An `unknown` result does not confirm or reject the mailbox.
+The node returns the API response unchanged. A verification result may be `deliverable`, `risky`, `undeliverable`, or `unknown`. An `unknown` result does not confirm or reject the mailbox. An enrichment result may be `matched` or `no_match`.
 
 ## Credentials
 
@@ -35,11 +36,12 @@ The credential sends the key through the `X-API-Key` header and tests it using t
 
 ## Credits
 
-Each authenticated email verification or domain check uses one project credit. Reading usage does not use a credit. Credits are scoped to the project resolved from the API key.
+Each authenticated email verification or domain check uses one project credit. Email enrichment uses 20 credits on a match and none on a miss. Reading usage does not use a credit. Credits are scoped to the project resolved from the API key.
 
 ## Example workflows
 
 - Verify a form submission before creating a CRM contact.
+- Enrich a verified email with name, job title, and company details before creating a CRM contact.
 - Check new spreadsheet rows and route `undeliverable` addresses for review.
 - Inspect a domain before accepting a lead import.
 - Monitor remaining project credits on a schedule.
@@ -72,6 +74,7 @@ Report node issues in the [node repository](https://github.com/usamaejaz/n8n-nod
 
 ## Version history
 
+- `0.2.0`: Add Email > Enrich for professional profile and company lookup.
 - `0.1.3`: Clarify installation availability and republish the corrected metadata for verification.
 - `0.1.2`: Fix node metadata for n8n verification and strengthen release validation.
 - `0.1.1`: Initial scoped npm release with Email, Domain, and Usage operations.

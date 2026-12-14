@@ -28,12 +28,21 @@ test('uses the production API and project API-key credential', () => {
 	assert.equal(credential.test.request.url, '/api/v1/usage');
 });
 
-test('exposes only the three public REST resources', () => {
+test('exposes the public REST resources and operations', () => {
 	const description = new EmailVerifier().description;
 	const resources = property(description, 'resource').options.map((option) => option.value);
+	const emailOperations = property(description, 'operation', 'email').options;
 
 	assert.deepEqual(resources, ['email', 'domain', 'usage']);
-	assert.equal(property(description, 'operation', 'email').options[0].routing.request.url, '/api/v1/verify');
+	assert.deepEqual(
+		emailOperations.map((option) => option.value),
+		['verify', 'enrich'],
+	);
+	assert.equal(emailOperations[0].routing.request.url, '/api/v1/verify');
+	assert.equal(emailOperations[1].routing.request.method, 'POST');
+	assert.equal(emailOperations[1].routing.request.url, '/api/v1/enrich');
+	assert.match(emailOperations[1].description, /20 credits per match/i);
+	assert.match(emailOperations[1].description, /none on a miss/i);
 	assert.equal(
 		property(description, 'operation', 'domain').options[0].routing.request.url,
 		'=/api/v1/domains/{{encodeURIComponent($parameter.domain)}}',
@@ -41,10 +50,19 @@ test('exposes only the three public REST resources', () => {
 	assert.equal(property(description, 'operation', 'usage').options[0].routing.request.url, '/api/v1/usage');
 });
 
-test('sends the email as the verification request body', () => {
+test('sends the email as the verification and enrichment request body', () => {
 	const description = new EmailVerifier().description;
-	const email = property(description, 'email', 'email');
+	const emailFields = description.properties.filter(
+		(candidate) =>
+			candidate.name === 'email' && candidate.displayOptions?.show?.resource?.includes('email'),
+	);
 
-	assert.equal(email.required, true);
-	assert.deepEqual(email.routing.send, { type: 'body', property: 'email' });
+	assert.equal(emailFields.length, 2);
+	for (const email of emailFields) {
+		assert.equal(email.required, true);
+		assert.deepEqual(email.routing.send, { type: 'body', property: 'email' });
+	}
+
+	assert.deepEqual(emailFields[0].displayOptions.show.operation, ['verify']);
+	assert.deepEqual(emailFields[1].displayOptions.show.operation, ['enrich']);
 });
