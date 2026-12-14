@@ -15,7 +15,7 @@ export class EmailVerifier implements INodeType {
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
-		description: 'Verify email addresses and inspect email domains',
+		description: 'Verify email addresses, enrich professional profiles, and inspect email domains',
 		defaults: {
 			name: 'emailverifier.dev',
 		},

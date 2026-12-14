@@ -9,6 +9,11 @@ const showOnlyForEmailVerify = {
 	resource: ['email'],
 };
 
+const showOnlyForEmailEnrich = {
+	operation: ['enrich'],
+	resource: ['email'],
+};
+
 export const emailDescription: INodeProperties[] = [
 	{
 		displayName: 'Operation',
@@ -31,6 +36,19 @@ export const emailDescription: INodeProperties[] = [
 					},
 				},
 			},
+			{
+				name: 'Enrich',
+				value: 'enrich',
+				action: 'Enrich an email address',
+				description:
+					'Look up a professional profile and company details, using 20 credits per match and none on a miss',
+				routing: {
+					request: {
+						method: 'POST',
+						url: '/api/v1/enrich',
+					},
+				},
+			},
 		],
 		default: 'verify',
 	},
@@ -44,6 +62,24 @@ export const emailDescription: INodeProperties[] = [
 		default: '',
 		displayOptions: {
 			show: showOnlyForEmailVerify,
+		},
+		routing: {
+			send: {
+				type: 'body',
+				property: 'email',
+			},
+		},
+	},
+	{
+		displayName: 'Email',
+		name: 'email',
+		type: 'string',
+		placeholder: 'name@example.com',
+		description: 'The email address to enrich',
+		required: true,
+		default: '',
+		displayOptions: {
+			show: showOnlyForEmailEnrich,
 		},
 		routing: {
 			send: {

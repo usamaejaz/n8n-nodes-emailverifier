@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Add Email > Enrich to look up a professional profile and company details from an email address.
+- A match uses 20 project credits; a miss uses none. The node returns the API response unchanged.
+
 ## 0.1.3
 
 - Clarify that the published package can be installed on self-hosted n8n while verification is pending.
